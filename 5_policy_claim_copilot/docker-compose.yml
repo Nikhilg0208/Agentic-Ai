@@ -29,6 +29,25 @@ services:
       - mongo_data:/data/db
     restart: unless-stopped
 
+  app:
+    build: .
+    container_name: copilot_app
+    env_file:
+      - .env
+    environment:
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      - QDRANT_URL=http://qdrant:6333
+      - REDIS_URL=redis://redis:6379/0
+      - MONGODB_URL=mongodb://mongodb:27017
+    volumes:
+      - .:/app
+    depends_on:
+      - qdrant
+      - redis
+      - mongodb
+    restart: unless-stopped
+
 volumes:
   qdrant_data:
   redis_data:
