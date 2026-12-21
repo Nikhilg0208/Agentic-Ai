@@ -1,3 +1,21 @@
+x-python-service: &python-service
+  build: .
+  env_file:
+    - .env
+  environment:
+    - QDRANT_HOST=qdrant
+    - QDRANT_PORT=6333
+    - QDRANT_URL=http://qdrant:6333
+    - REDIS_URL=redis://redis:6379/0
+    - MONGODB_URL=mongodb://mongodb:27017
+  volumes:
+    - .:/app
+  depends_on:
+    - qdrant
+    - redis
+    - mongodb
+  restart: unless-stopped
+
 services:
   qdrant:
     image: qdrant/qdrant:latest
@@ -30,23 +48,12 @@ services:
     restart: unless-stopped
 
   app:
-    build: .
+    <<: *python-service
     container_name: copilot_app
-    env_file:
-      - .env
-    environment:
-      - QDRANT_HOST=qdrant
-      - QDRANT_PORT=6333
-      - QDRANT_URL=http://qdrant:6333
-      - REDIS_URL=redis://redis:6379/0
-      - MONGODB_URL=mongodb://mongodb:27017
-    volumes:
-      - .:/app
-    depends_on:
-      - qdrant
-      - redis
-      - mongodb
-    restart: unless-stopped
+
+  worker:
+    <<: *python-service
+    command: rq worker --url redis://redis:6379/0 default
 
 volumes:
   qdrant_data:
